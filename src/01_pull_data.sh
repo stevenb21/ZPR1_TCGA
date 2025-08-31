@@ -1,7 +1,7 @@
 #!/bin/bash 
 # Usage: bash 01_pull_data.sh
-
 # Idea: download the gene expression data from Depmap and TCGA.
+
 module load r
 
 out_dir="../data" 
@@ -15,8 +15,8 @@ url="https://depmap.org/portal/data_page/?file=${file}&release=${release}&tab=al
 curl -L "$url" -o "$out_dir/DepMap_${release}_${file}"
 
 ## TCGA data
-Rscript pull_TCGA.R
+Rscript pull_TCGA_HNSC.R
+Rscript pull_TCGA_CESC.R
 
-# compute and store checksum records
+# compute and store checksum record for depmap
 md5sum "$out_dir/DepMap_${release}_${file}" > "$out_dir/DepMap_${release}_${file}.md5"
-#md5sum "$out_dir/DepMap_${release}_${file}" > "$out_dir/DepMap_${release}_${file}.md5"
