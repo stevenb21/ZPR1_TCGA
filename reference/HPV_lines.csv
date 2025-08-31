@@ -1,0 +1,47 @@
+"","ModelID","CellLineName","OncotreeLineage","HPV","hpv_status","hpv_high_risk","hpv_negative"
+"1","ACH-000163","SW579","Head and Neck","negative",FALSE,FALSE,TRUE
+"2","ACH-000181","SCC-9","Head and Neck","HPV-16",TRUE,TRUE,FALSE
+"3","ACH-000207","Detroit 562","Head and Neck","negative",FALSE,FALSE,TRUE
+"4","ACH-000254","SCC-15","Head and Neck","negative",FALSE,FALSE,TRUE
+"5","ACH-000490","SF767","Cervix","HPV 68",TRUE,TRUE,FALSE
+"6","ACH-000518","CAL-33","Head and Neck","negative",FALSE,FALSE,TRUE
+"7","ACH-000556","SIHA","Cervix","hpv-16",TRUE,TRUE,FALSE
+"8","ACH-000740","A-253","Head and Neck","negative",FALSE,FALSE,TRUE
+"9","ACH-000771","BICR 56","Head and Neck","negative",FALSE,FALSE,TRUE
+"10","ACH-000778","HSC-3","Head and Neck","negative",FALSE,FALSE,TRUE
+"11","ACH-000832","CAL 27","Head and Neck","neg ",FALSE,FALSE,TRUE
+"12","ACH-000846","FaDu","Head and Neck","HPV 16 ",TRUE,TRUE,FALSE
+"13","ACH-001086","HeLa","Cervix","HPV-18",TRUE,TRUE,FALSE
+"14","ACH-001333","C-33 A","Cervix","neg ",FALSE,FALSE,TRUE
+"15","ACH-001334","C-4 I","Cervix","HPV-18",TRUE,TRUE,FALSE
+"16","ACH-001335","C-4 II","Cervix","HPV-18",TRUE,TRUE,FALSE
+"17","ACH-001336","Ca Ski","Cervix","HPV-16 ",TRUE,TRUE,FALSE
+"18","ACH-001341","DoTc2 4510","Cervix","HPV-16*",TRUE,TRUE,FALSE
+"19","ACH-001346","H103","Head and Neck","neg",FALSE,FALSE,TRUE
+"20","ACH-001347","H157","Head and Neck","neg",FALSE,FALSE,TRUE
+"21","ACH-001360","MS751","Cervix","HPV-18 & HPV-45",TRUE,TRUE,FALSE
+"22","ACH-001402","SW756","Cervix","HPV-18",TRUE,TRUE,FALSE
+"23","ACH-001451","BOKU","Cervix","HPV-16 positive",TRUE,TRUE,FALSE
+"24","ACH-001508","H314","Head and Neck","neg",FALSE,FALSE,TRUE
+"25","ACH-001509","H357","Head and Neck","neg",FALSE,FALSE,TRUE
+"26","ACH-001510","H376","Head and Neck","neg",FALSE,FALSE,TRUE
+"27","ACH-001511","H413","Head and Neck","neg",FALSE,FALSE,TRUE
+"28","ACH-001513","HCA-1","Cervix","neg",FALSE,FALSE,TRUE
+"29","ACH-001515","HCS-2","Cervix","HPV-18",TRUE,TRUE,FALSE
+"30","ACH-001516","HCSC-1","Cervix","HPV-18",TRUE,TRUE,FALSE
+"31","ACH-001625","OSC-19","Head and Neck","neg",FALSE,FALSE,TRUE
+"32","ACH-001650","SISO","Cervix","HPV-18",TRUE,TRUE,FALSE
+"33","ACH-001651","SKG-I","Cervix","HPV-18",TRUE,TRUE,FALSE
+"34","ACH-001652","SKG-II","Cervix","HPV-18",TRUE,TRUE,FALSE
+"35","ACH-001690","UPCI-SCC-026","Head and Neck","neg",FALSE,FALSE,TRUE
+"36","ACH-001692","UPCI-SCC-040","Head and Neck","neg",FALSE,FALSE,TRUE
+"37","ACH-001694","UPCI-SCC-074","Head and Neck","HPV-16 positive",TRUE,TRUE,FALSE
+"38","ACH-001696","UPCI-SCC-111","Head and Neck","neg",FALSE,FALSE,TRUE
+"39","ACH-001698","UPCI-SCC-116","Head and Neck","neg",FALSE,FALSE,TRUE
+"40","ACH-001699","UPCI-SCC-131","Head and Neck","neg",FALSE,FALSE,TRUE
+"41","ACH-001701","UPCI-SCC-200","Head and Neck","HPV-16",TRUE,TRUE,FALSE
+"42","ACH-002019","HOKUG","Cervix","HPV-56",TRUE,TRUE,FALSE
+"43","ACH-002020","SKG-IIIa","Cervix","HPV-16",TRUE,TRUE,FALSE
+"44","ACH-002029","SAS","Head and Neck","neg",FALSE,FALSE,TRUE
+"45","ACH-002043","Ca9-22","Head and Neck","neg",FALSE,FALSE,TRUE
+"46","ACH-002045","HO-1-u-1","Head and Neck","neg",FALSE,FALSE,TRUE
