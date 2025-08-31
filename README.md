@@ -1,8 +1,5 @@
-1) Look at the original results shared
-
-2) systematically recreate them
-
-3) pull the depmap and TCGA data links.
+- Download the TCGA data
+- Process the depmap data
 
 4) outline how the original data is processed
 
