@@ -11,12 +11,12 @@ suppressPackageStartupMessages({
   library(readxl)
 })
 
-# ----------------------------
-# Config
-# ----------------------------
-out_dir <- "../data"                     # where to save outputs
-#gdc_cache <- file.path(out_dir, "gdc")   # where GDCdownload stores files
+
+
+# Config ------------------------------------------------------------------
 gdc_cache <- "/N/scratch/stevbroo/GDC" # these are huge. sorry for the hard coded file path
+
+out_dir <- "../data"                     # where to save outputs
 hpv_excel <- file.path(out_dir, "../reference/Table S1_HPV Annotation of TCGA CESC Samples.xlsx")
 
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
@@ -24,9 +24,8 @@ dir.create(gdc_cache, showWarnings = FALSE, recursive = TRUE)
 
 set.seed(123)
 
-# ----------------------------
-# HPV annotation (high-risk vs negative)
-# ----------------------------
+# HPV annotations ---------------------------------------------------------
+
 if (!file.exists(hpv_excel)) {
   stop("HPV annotation Excel not found at: ", hpv_excel)
 }
@@ -47,9 +46,7 @@ hpv_cesc <- hpv_cesc |>
 # We pass these to GDC
 cesc_cases <- unique(hpv_cesc$Sample)
 
-# ----------------------------
-# Query and download TCGA-CESC RNA-seq counts
-# ----------------------------
+# Download TCGA CESC ------------------------------------------------------
 message("Building GDC query for TCGA-CESC HTSeq - Counts...")
 query <- GDCquery(
   project        = "TCGA-CESC",
@@ -59,8 +56,6 @@ query <- GDCquery(
   barcode        = cesc_cases
 )
 
-
-
 message("Downloading files to cache: ", gdc_cache)
 GDCdownload(query, directory = gdc_cache, files.per.chunk = 6)
 
@@ -69,14 +64,43 @@ se <- GDCprepare(query, directory = gdc_cache)
 
 
 
-# ----------------------------
-# Attach HPV status from annotations
-# ----------------------------
+
+# here ----------------------------------------------------
 
 
 
 
-# ============== Probably wrong below.
+# Attach HPV status -------------------------------------------------------
+
+
+# Extract the common prefix from SummarizedExperiment barcodes
+experiment_barcodes <- rownames(colData(se))
+truncated_barcodes <- sapply(strsplit(experiment_barcodes, "-"), function(x) paste(x[1:3], collapse = "-"))
+sum(duplicated(truncated_barcodes)) # 5 duplicated barcodes
+
+# Match clinical barcodes with experiment barcodes
+match_idx <- match(truncated_barcodes, hpv_cesc$Sample)
+
+# Create a column in colData to store HPV status with NA for unmatched samples
+colData(se)$hpv_status <- ifelse(is.na(match_idx), NA, hpv_cesc$high_risk_hpv_status[match_idx])
+
+```
+
+```{r, eval = FALSE} 
+### Make sure the above code works correctly:
+# View the updated hpv_status column, with truncated barcodes:
+x <- data.frame(cbind(rownames(colData(se)),
+                      truncated_barcodes,
+                      colData(se)$hpv_status))
+
+x
+
+y <- hpv_cesc[,c("Sample", "HPV Type")]
+y
+
+inner_join(x,y, by = c("truncated_barcodes" = "Sample"))
+
+
 
 # ----------------------------
 # Save objects
