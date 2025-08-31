@@ -16,7 +16,7 @@ suppressPackageStartupMessages({
 # ----------------------------
 out_dir <- "../data"                     # where to save outputs
 gdc_cache <- file.path(out_dir, "gdc")   # where GDCdownload stores files
-hpv_excel <- file.path(out_dir, "Table S1_HPV Annotation of TCGA CESC Samples.xlsx")
+hpv_excel <- file.path(out_dir, "../reference/Table S1_HPV Annotation of TCGA CESC Samples.xlsx")
 
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 dir.create(gdc_cache, showWarnings = FALSE, recursive = TRUE)
