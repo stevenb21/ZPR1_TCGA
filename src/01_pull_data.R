@@ -2,7 +2,7 @@ library(httr2)
 library(readr)
 library(dplyr)
 library(stringr)
-library(rlang)   # for .data and .env pronouns
+library(rlang)   
 
 depmap_list_files <- function() {
   req_perform(request("https://depmap.org/portal/api/download/files")) |>
@@ -58,9 +58,6 @@ filename <- "OmicsExpressionProteinCodingGenesTPMLogp1BatchCorrected.csv"
 
 rna   <- depmap_read(release, filename, out_dir = "../data")
 model <- depmap_read(release, "Model.csv", out_dir = "../data")
-
-
-
 
 
 # TCGA Data Download ------------------------------------------------------

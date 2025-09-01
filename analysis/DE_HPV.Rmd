@@ -82,7 +82,7 @@ two-sided t-test
 
 # Results
 
-## DepMap
+## DepMap | Results
 
 ### SETX Expression
 
@@ -103,4 +103,4 @@ knitr::include_graphics("../fig/Depmap_cervical_zpr1_boxplot.png")
 ```{r, echo = FALSE, fig.cap="ZPR1 expression of head and neck cancer cell lines by high-risk HPV status."}
 knitr::include_graphics("../fig/Depmap_HN_zpr1_boxplot.png")
 ```
-
+## TCGA | Results

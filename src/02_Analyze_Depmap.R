@@ -112,7 +112,9 @@ zpr1_box_cerv <- ggplot(data = rna_annot |> filter(OncotreeLineage == "Cervix"),
                               paste0("Positive \n n = ", cervical_pos_count))) +
   theme_bw() +
   stat_compare_means(method = "t.test",
-                     label.x.npc = "center", label.y.npc = "bottom")
+                     label.x.npc = "left", label.y.npc = "bottom")
+
+print(zpr1_box_cerv)
 
 ggsave("../fig/Depmap_cervical_zpr1_boxplot.png")
 
