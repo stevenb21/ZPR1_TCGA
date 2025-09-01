@@ -1,214 +1,106 @@
-library(tidyverse)
-library(TCGAbiolinks)
-library(SummarizedExperiment)
-library(biomaRt)
+#!/usr/bin/env Rscript
+# pull_TCGA_HNSC.R: HPV mapping onto STAR counts (Primary Tumor only)
+
+suppressPackageStartupMessages({
+  library(tidyverse)
+  library(TCGAbiolinks)
+  library(SummarizedExperiment)
+  library(stringr)
+})
+
 set.seed(123)
 data_dir <- "/N/scratch/stevbroo/GDC"
 
-project <- 'TCGA-HNSC'
-
-
-# HPV Status annotations --------------------------------------------------
-
-# 1) Pull the clinical data
-# 2) Remove tissues with uncertain and blank HPV status
-
-# Query for clinical data
-query <- GDCquery(
+# ----------------------------
+# 1) Clinical HPV calls
+# ----------------------------
+q_clin <- GDCquery(
   project = "TCGA-HNSC",
   data.format = "BCR XML",
-  data.category = "Clinical",
+  data.category = "Clinical"
 )
+GDCdownload(q_clin, directory = data_dir, method = "api")
+clin_raw <- GDCprepare_clinic(q_clin, directory = data_dir, clinical.info = "patient")
 
-# Download data
-GDCdownload(query, directory = data_dir, method = "api")
+clin <- clin_raw %>%
+  transmute(
+    patient = toupper(str_trim(bcr_patient_barcode)),
+    p16 = toupper(str_trim(as.character(hpv_status_by_p16_testing))),
+    ish = toupper(str_trim(as.character(hpv_status_by_ish_testing)))
+  ) %>%
+  # remove mixed opposite calls (Pos/Neg vs Neg/Pos)
+  filter(!(p16 %in% c("POSITIVE","NEGATIVE") &
+             ish %in% c("POSITIVE","NEGATIVE") & p16 != ish)) %>%
+  # remove blanks/unknown when BOTH are not explicit Pos/Neg
+  filter(!( !(p16 %in% c("POSITIVE","NEGATIVE")) &
+              !(ish %in% c("POSITIVE","NEGATIVE")) )) %>%
+  mutate(
+    hpv_status = case_when(
+      p16 == "POSITIVE" | ish == "POSITIVE" ~ 1L,
+      p16 == "NEGATIVE" & ish == "NEGATIVE" ~ 0L,
+      TRUE ~ NA_integer_
+    )
+  ) %>%
+  filter(!is.na(hpv_status)) %>%
+  distinct(patient, .keep_all = TRUE)
 
+cat("Clinical counts (should be ~81/41):\n")
+print(table(clin$hpv_status))
 
-# here --------------------------------------------------------------------
-
-# Prepare clinical data
-clinical_data <- GDCprepare_clinic(query, directory = data_dir, clinical.info = "patient")
-
-## Which indices contain mixed (pos / neg) values?
-mixed_indices <- which(
-  (clinical_data$hpv_status_by_p16_testing == "Positive" & clinical_data$hpv_status_by_ish_testing == "Negative") |
-    (clinical_data$hpv_status_by_p16_testing == "Negative" & clinical_data$hpv_status_by_ish_testing == "Positive")
+# ----------------------------
+# 2) RNA: STAR - Counts (Primary Tumor) and robust ID mapping
+# ----------------------------
+q_rna <- GDCquery(
+  project      = "TCGA-HNSC",
+  data.category= "Transcriptome Profiling",
+  data.type    = "Gene Expression Quantification",
+  workflow.type= "STAR - Counts",
+  sample.type  = "Primary Tumor"
 )
+GDCdownload(q_rna, directory = data_dir, files.per.chunk = 6)
+se <- GDCprepare(q_rna, directory = data_dir)
 
-## remove those indices
-clinical_data <- clinical_data[-mixed_indices,]
+# Derive patient IDs from column NAMES (most reliable)
+patient_from_cols <- toupper(str_trim(substr(colnames(se), 1, 12)))
 
-## Which indices is blank for both?
-blank_indices <- which(
-  (clinical_data$hpv_status_by_p16_testing != "Positive" & clinical_data$hpv_status_by_p16_testing != "Negative") &
-    (clinical_data$hpv_status_by_ish_testing != "Positive" & clinical_data$hpv_status_by_ish_testing != "Negative")
+# Map HPV via vectorized match (guarantees 1:1 with columns)
+hpv_vec <- clin$hpv_status[ match(patient_from_cols, clin$patient) ]
+
+# Attach to SE
+colData(se)$patient    <- patient_from_cols
+colData(se)$hpv_status <- hpv_vec
+
+# ----------------------------
+# 3) Diagnostics
+# ----------------------------
+miss_in_clin <- setdiff(unique(patient_from_cols), clin$patient)
+miss_in_rna  <- setdiff(clin$patient, unique(patient_from_cols))
+message("Patients in RNA but not in clinical: ", length(miss_in_clin))
+message("Patients in clinical but not in RNA: ", length(miss_in_rna))
+if (length(miss_in_rna)) message(paste(miss_in_rna, collapse = ", "))
+
+# Sample-level (may include >1 sample per patient)
+se_samples <- se[, !is.na(colData(se)$hpv_status)]
+cat("Sample-level counts (all mapped columns):\n")
+print(table(colData(se_samples)$hpv_status))
+
+# One column per patient (first occurrence) to compare to clinical counts
+keep_one <- !duplicated(colData(se)$patient) & !is.na(colData(se)$hpv_status)
+se_patients <- se[, keep_one]
+cat("Per-patient counts (one sample each; should align with clinical ∩ RNA):\n")
+print(table(colData(se_patients)$hpv_status))
+
+# ----------------------------
+# 4) Save outputs
+# ----------------------------
+dir.create("../data", showWarnings = FALSE, recursive = TRUE)
+saveRDS(clin,         "../data/HNSC_clinical_hpv_calls.rds")
+saveRDS(se_patients,  "../data/HNSC_star_counts_with_hpv_patients.rds")
+
+# Mapping table for auditing
+mapping <- tibble(
+  column     = colnames(se),
+  patient    = colData(se)$patient,
+  hpv_status = colData(se)$hpv_status
 )
-
-## remove those indices
-clinical_data <- clinical_data[-blank_indices,]
-
-clinical_data$hpv_status <- ifelse(test = (clinical_data$hpv_status_by_ish_testing == "Positive" | clinical_data$hpv_status_by_p16_testing == "Positive"),
-                                   yes = 1,
-                                   no = 0)
-
-table(clinical_data$hpv_status)
-
-
-
-```{r}
-#saveRDS(clinical_data, file = "../data/HNSC_clinical_data.rds") 
-```
-
-
-
-### Pull the transcript counts for those HPV status barcodes:
-
-```{r, eval = FALSE}
-# Query for mRNA expression data
-query <- GDCquery(
-  project = "TCGA-HNSC",  # Change to your project
-  data.category = "Transcriptome Profiling",
-  data.type = "Gene Expression Quantification",
-  workflow.type = "STAR - Counts"
-)
-
-GDCdownload(query, directory = data_dir, files.per.chunk = 6)
-
-expression_data <- GDCprepare(query,directory = data_dir)
-expression_data
-```
-
-
-
-### Match HPV diagnosis with gene expression
-
-```{r}
-# Extract the common prefix from SummarizedExperiment barcodes
-experiment_barcodes <- rownames(colData(expression_data))
-truncated_barcodes <- sapply(strsplit(experiment_barcodes, "-"), function(x) paste(x[1:3], collapse = "-"))
-
-hpv_metadata <- data.frame(Barcode = clinical_data$bcr_patient_barcode,
-                           hpv_status = clinical_data$hpv_status)
-
-
-# Match clinical barcodes with experiment barcodes
-match_idx <- match(truncated_barcodes, hpv_metadata$Barcode)
-
-match_idx
-
-colData(expression_data)$hpv_status <- hpv_metadata$hpv_status[match_idx]
-```
-
-
-### Filter for gene.
-
-
-
-### Cervical Project
-
-```{r}
-ZPR1 <- "ENSG00000109917"
-
-
-
-
-matched_row <- grep(paste0("^", ZPR1, "\\."), rownames(expression_data), value = TRUE)
-
-# Check if a match was found
-if (length(matched_row) == 0) {
-  stop("Gene ID not found in the dataset")
-}
-
-
-
-
-mRNA_expression <- assay(expression_data[matched_row,], "tpm_unstrand")
-
-
-mRNA_expression <- data.frame(barcode = colnames(mRNA_expression), transcripts = as.numeric(mRNA_expression))
-mRNA_expression$hpv_status <- colData(expression_data)$hpv_status
-
-# Perform a t-test
-t_test_result <- t.test(mRNA_expression$transcripts~ hpv_status, data = mRNA_expression)
-
-
-p_value <- t_test_result$p.value
-
-
-plot_b <- ggplot(mRNA_expression %>% drop_na(), aes(x = factor(hpv_status), y = transcripts, fill = factor(hpv_status))) +
-  geom_dotplot(binwidth = 0.5, binaxis='y', stackdir='center') +
-  stat_summary(fun = mean, geom = "crossbar", width = .75, size = 0.1, color = "black") +
-  theme_minimal() +
-  labs(title = "ZPR1 Expression in HNSC Patients", x = "", y = "Transcripts Per Million") +
-  scale_fill_manual(values = c("blue", "red")) +
-  scale_x_discrete(labels = c(paste0("HPV Negative \n n = ", sum(clinical_data$hpv_status == 0)),
-                              paste0("HPV Positive \n n = ", sum(clinical_data$hpv_status == 1)))) +
-  theme(legend.position = "none") +
-  annotate("text", x = 1.5, y = 20, 
-           label = paste0("p = ", signif(p_value, 3)))
-
-plot_b
-```
-
-
-### Normal (n = 3) vs. Tumor tissue
-
-
-
-```{r}
-#Ensembl IDs
-head(rownames(expression_data))
-SETX <- "ENSG00000107290"
-
-
-
-matched_row <- grep(paste0("^", SETX, "\\."), rownames(expression_data), value = TRUE)
-
-# Check if a match was found
-if (length(matched_row) == 0) {
-  stop("Gene ID not found in the dataset")
-}
-
-
-
-
-mRNA_expression <- assay(expression_data[matched_row,], "tpm_unstrand")
-
-
-mRNA_expression <- data.frame(barcode = colnames(mRNA_expression), transcripts = as.numeric(mRNA_expression))
-mRNA_expression$hpv_status <- colData(expression_data)$hpv_status
-
-
-tissue_metadata <- data.frame(tissue = colData(expression_data[matched_row,])$tissue_type)
-
-mRNA_expression <- cbind(mRNA_expression, tissue_metadata)
-# Perform a t-test
-t_test_result <- t.test(mRNA_expression$transcripts~ hpv_status, data = mRNA_expression)
-
-
-p_value <- t_test_result$p.value
-
-plot_c <- ggplot(mRNA_expression %>% drop_na(), aes(x = factor(tissue), y = transcripts, fill = factor(tissue))) +
-  geom_dotplot(binwidth = 0.5, binaxis='y', stackdir='center') +
-  stat_summary(fun = mean, geom = "crossbar", width = .75, size = 0.1, color = "black") +
-  theme_minimal() +
-  labs(title = "SETX Expression in CESC Patients", x = "", y = "Transcripts Per Million") +
-  scale_fill_manual(values = c("blue", "red")) +
-  scale_x_discrete(labels = c(paste0("HPV Negative \n n = ", sum(clinical_data$hpv_status == 0)),
-                              paste0("HPV Positive \n n = ", sum(clinical_data$hpv_status == 1)))) +
-  theme(legend.position = "none") +
-  annotate("text", x = 1.5, y = 20, 
-           label = paste0("p = ", signif(p_value, 3)))
-
-plot_c
-```
-
-
-
-
-
-
-
-
-
-
+write_csv(mapping, "../data/HNSC_sample_to_patient_hpv_mapping.csv")

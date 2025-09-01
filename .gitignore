@@ -2,3 +2,4 @@ data/
 .Rproj.user
 .marsha_src.Rproj
 src/MANIFEST.txt
+src/.Rhistory

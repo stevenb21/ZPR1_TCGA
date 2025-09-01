@@ -1,0 +1,106 @@
+---
+title: "Differential Expression | HPV +/- | DepMap {cervical, H&N} & TCGA"
+author: "Steven Brooks"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    theme: flatly              
+    highlight: tango          
+    df_print: paged           
+    fig_caption: true         
+    self_contained: true     
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r, echo = FALSE, message = FALSE}
+suppressPackageStartupMessages({
+  library(tidyverse)
+  library(kableExtra)
+})
+
+set.seed(123)
+```
+
+
+# Overview
+
+blah blah
+
+# Methods
+
+## DepMap
+
+Data sources
+
+Description of What the data is
+
+```{r}
+depmap_head <- readRDS("../fig/DepMap_head.rds")
+
+kable(depmap_head, align = "lcc", caption = "Example observations from DepMap.\nGene Expression values are log(TPM + 1).") |> 
+  kable_styling(full_width = FALSE, position = "center")
+```
+
+
+
+```{r, echo = FALSE}
+depmap_table <- read.csv("../fig/DepMap_table.csv")
+
+depmap_table_clean <- depmap_table |> 
+  dplyr::rename(
+    `Cell Line Cancer Type` = X, 
+    `HPV Negative` = Negative,
+    `HPV Positive` = Positive
+  )
+
+kable(depmap_table_clean, align = "lcc", caption = "HPV Status by Cancer Type.") |> 
+  kable_styling(full_width = FALSE, position = "center")
+```
+
+
+## TCGA
+
+Data sources
+
+What the data is
+
+Sample counts
+
+## Procedure
+
+Use the . to plot expression
+
+two-sided t-test
+
+# Results
+
+## DepMap
+
+### SETX Expression
+
+```{r, echo = FALSE, fig.cap="SETX expression of cervical cancer cell lines by high-risk HPV status."}
+knitr::include_graphics("../fig/Depmap_cervical_setx_boxplot.png")
+```
+
+```{r, echo = FALSE, fig.cap="SETX expression of head and neck cancer cell lines by high-risk HPV status."}
+knitr::include_graphics("../fig/Depmap_HN_setx_boxplot.png")
+```
+
+### ZPR1 Expression
+
+```{r, echo = FALSE, fig.cap="ZPR1 expression of cervical cancer cell lines by high-risk HPV status."}
+knitr::include_graphics("../fig/Depmap_cervical_zpr1_boxplot.png")
+```
+
+```{r, echo = FALSE, fig.cap="ZPR1 expression of head and neck cancer cell lines by high-risk HPV status."}
+knitr::include_graphics("../fig/Depmap_HN_zpr1_boxplot.png")
+```
+

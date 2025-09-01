@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-# pull_tcga_cesc.R
+# pull_TCGA_CESC.R
 # Purpose: Download TCGA-CESC RNA-seq counts and save to out_dir as RDS/CSV.
 # Requires: TCGAbiolinks, SummarizedExperiment, readxl, tidyverse
 
@@ -10,8 +10,6 @@ suppressPackageStartupMessages({
   library(SummarizedExperiment)
   library(readxl)
 })
-
-
 
 # Config ------------------------------------------------------------------
 gdc_cache <- "/N/scratch/stevbroo/GDC" # these are huge. sorry for the hard coded file path
@@ -63,16 +61,7 @@ message("Preparing SummarizedExperiment...")
 se <- GDCprepare(query, directory = gdc_cache)
 
 
-
-
-# here ----------------------------------------------------
-
-
-
-
 # Attach HPV status -------------------------------------------------------
-
-
 # Extract the common prefix from SummarizedExperiment barcodes
 experiment_barcodes <- rownames(colData(se))
 truncated_barcodes <- sapply(strsplit(experiment_barcodes, "-"), function(x) paste(x[1:3], collapse = "-"))
@@ -84,59 +73,6 @@ match_idx <- match(truncated_barcodes, hpv_cesc$Sample)
 # Create a column in colData to store HPV status with NA for unmatched samples
 colData(se)$hpv_status <- ifelse(is.na(match_idx), NA, hpv_cesc$high_risk_hpv_status[match_idx])
 
-```
 
-```{r, eval = FALSE} 
-### Make sure the above code works correctly:
-# View the updated hpv_status column, with truncated barcodes:
-x <- data.frame(cbind(rownames(colData(se)),
-                      truncated_barcodes,
-                      colData(se)$hpv_status))
-
-x
-
-y <- hpv_cesc[,c("Sample", "HPV Type")]
-y
-
-inner_join(x,y, by = c("truncated_barcodes" = "Sample"))
-
-
-
-# ----------------------------
-# Save objects
-# ----------------------------
-# Save the SE
-se_rds <- file.path(out_dir, "TCGA-CESC_STAR-Counts_SE.rds")
-saveRDS(se, se_rds)
-
-# Extract assays that exist and save counts as CSV (gz)
-assay_names <- assayNames(se)
-message("Assays present: ", paste(assay_names, collapse = ", "))
-
-counts_assay <- "STAR - Counts"
-
-counts_mat <- as.matrix(assay(se, counts_assay))
-counts_csv <- file.path(out_dir, "TCGA-CESC_counts.csv.gz")
-readr::write_csv(as.data.frame(counts_mat) |>
-                   rownames_to_column(var = "Ensembl_ID"),
-                 file = counts_csv)
-
-# Save colData as CSV
-cd <- as.data.frame(colData(se))
-cd_csv <- file.path(out_dir, "TCGA-CESC_colData.csv.gz")
-readr::write_csv(cd, cd_csv)
-
-# Save minimal mapping table for your HPV status merge later
-hpv_csv <- file.path(out_dir, "TCGA-CESC_HPV_annotation_filtered.csv.gz")
-readr::write_csv(hpv_cesc, hpv_csv)
-
-# ----------------------------
-# Message and exit
-# ----------------------------
-message("Done.")
-message("Saved:")
-message("  SE RDS:       ", se_rds)
-message("  Counts CSV:   ", counts_csv)
-message("  colData CSV:  ", cd_csv)
-message("  HPV table:    ", hpv_csv)
-
+# Save as .rds ------------------------------------------------------------
+saveRDS(se, file="../data/TCGA_CESC_STAR_Counts.rds")
