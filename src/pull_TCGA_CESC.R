@@ -75,4 +75,4 @@ colData(se)$hpv_status <- ifelse(is.na(match_idx), NA, hpv_cesc$high_risk_hpv_st
 
 
 # Save as .rds ------------------------------------------------------------
-saveRDS(se, file="../data/TCGA_CESC_STAR_Counts.rds")
+saveRDS(se, file="../data/TCGA_CESC_tpm_unstrand.rds")

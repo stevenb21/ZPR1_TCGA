@@ -7,7 +7,9 @@ library(readxl)
 set.seed(123)
 
 # Cervical cancer tissue expression data annotated w/ HPV status
-cesc <- readRDS("../data/TCGA_CESC_STAR_Counts.rds")
+cesc <- readRDS("../data/TCGA_CESC_tpm_unstrand.rds")
+
+#table(cesc$hpv_status)
 
 # Genes of interest -------------------------------------------------------
 
@@ -63,7 +65,7 @@ cesc_setx_dot <- ggplot(SETX_cesc_expression,
   annotate("text", x = 1.5, y = 20, 
            label = paste0("p = ", signif(p_value, 3)))
 
-ggsave(cesc_setx_dot, file="../fig/TCGA_cesc_setx_dot.png")
+ggsave(file="../fig/TCGA_cesc_setx_dot.png", plot = cesc_setx_dot)
 
 
 
@@ -89,4 +91,4 @@ cesc_zpr1_dot <- ggplot(ZPR1_expression, aes(x = factor(hpv_status), y = transcr
   annotate("text", x = 1.5, y = 20, 
            label = paste0("p = ", signif(p_value, 3)))
 
-ggsave(cesc_zpr1_dot, file="../fig/TCGA_cesc_zpr1_dot.png")
+ggsave(file="../fig/TCGA_cesc_zpr1_dot.png", cesc_zpr1_dot)

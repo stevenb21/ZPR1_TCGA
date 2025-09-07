@@ -14,7 +14,7 @@ rename_vec <- c(
 )
 
 rna <- rna %>%
-  rename(!!!rename_vec)
+  dplyr::rename(!!!rename_vec)
 
 
 # Annotate Cells w/ HPV status --------------------------------------------
@@ -50,11 +50,11 @@ write.csv(table(rna_annot$OncotreeLineage, rna_annot$hpv_status),
 
 cervical_neg_count <- rna_annot |>
   filter(OncotreeLineage == "Cervix" & hpv_status == "Negative") |> 
-  count()
+  dplyr::count()
 
 cervical_pos_count <- rna_annot |>
   filter(OncotreeLineage == "Cervix" & hpv_status == "Positive") |> 
-  count()
+  dplyr::count()
 
 setx_box_cerv <- ggplot(data = rna_annot |> filter(OncotreeLineage == "Cervix"),
                         aes(x = hpv_status, y = SETX)) +
@@ -69,18 +69,18 @@ setx_box_cerv <- ggplot(data = rna_annot |> filter(OncotreeLineage == "Cervix"),
   stat_compare_means(method = "t.test",
                      label.x.npc = "center", label.y.npc = "bottom")
 
-ggsave("../fig/Depmap_cervical_setx_boxplot.png")
+ggsave("../fig/Depmap_cervical_setx_boxplot.png", plot = setx_box_cerv)
 
 
 ### SETX, H&N ------------------------------------------------------------------
 
 hn_neg_count <- rna_annot |>
   filter(OncotreeLineage == "Head and Neck" & hpv_status == "Negative") |> 
-  count()
+  dplyr::count()
 
 hn_pos_count <- rna_annot |>
   filter(OncotreeLineage == "Head and Neck" & hpv_status == "Positive") |> 
-  count()
+  dplyr::count()
 
 setx_box_hn <- ggplot(data = rna_annot |> filter(OncotreeLineage == "Head and Neck"),
                         aes(x = hpv_status, y = SETX)) +
@@ -95,7 +95,7 @@ setx_box_hn <- ggplot(data = rna_annot |> filter(OncotreeLineage == "Head and Ne
   stat_compare_means(method = "t.test",
                      label.x.npc = "center", label.y.npc = "bottom")
 
-ggsave("../fig/Depmap_HN_setx_boxplot.png")
+ggsave("../fig/Depmap_HN_setx_boxplot.png", plot = setx_box_hn)
 
 ## ZPR1 ------------------------------------------------------------------
 
@@ -116,7 +116,7 @@ zpr1_box_cerv <- ggplot(data = rna_annot |> filter(OncotreeLineage == "Cervix"),
 
 print(zpr1_box_cerv)
 
-ggsave("../fig/Depmap_cervical_zpr1_boxplot.png")
+ggsave("../fig/Depmap_cervical_zpr1_boxplot.png", plot = zpr1_box_cerv)
 
 
 ### ZPR1, H&N ------------------------------------------------------------------
@@ -134,4 +134,4 @@ zpr1_box_hn <- ggplot(data = rna_annot |> filter(OncotreeLineage == "Head and Ne
   stat_compare_means(method = "t.test",
                      label.x.npc = "center", label.y.npc = "bottom")
 
-ggsave("../fig/Depmap_HN_zpr1_boxplot.png")
+ggsave("../fig/Depmap_HN_zpr1_boxplot.png", plot = zpr1_box_hn)

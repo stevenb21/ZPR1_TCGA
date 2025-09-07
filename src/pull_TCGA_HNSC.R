@@ -95,7 +95,7 @@ print(table(colData(se_patients)$hpv_status))
 # ----------------------------
 dir.create("../data", showWarnings = FALSE, recursive = TRUE)
 saveRDS(clin,         "../data/HNSC_clinical_hpv_calls.rds")
-saveRDS(se_patients,  "../data/HNSC_star_counts_with_hpv_patients.rds")
+saveRDS(se_patients,  "../data/HNSC_tpm_unstrand_with_hpv_patients.rds")
 
 # Mapping table for auditing
 mapping <- tibble(

@@ -6,7 +6,9 @@ library(biomaRt)
 set.seed(123)
 
 # H&N cancer tissue expression data annotated w/ HPV status
-hnsc <- readRDS("../data/HNSC_star_counts_with_hpv_patients.rds")
+hnsc <- readRDS("../data/HNSC_tpm_unstrand_with_hpv_patients.rds")
+
+#table(hnsc$hpv_status)
 
 # Genes of interest -------------------------------------------------------
 
@@ -62,7 +64,7 @@ hnsc_setx_dot <- ggplot(SETX_hnsc_expression,
   annotate("text", x = 1.5, y = 20, 
            label = paste0("p = ", signif(p_value, 3)))
 
-ggsave(hnsc_setx_dot, file="../fig/TCGA_hnsc_setx_dot.png")
+ggsave(file="../fig/TCGA_hnsc_setx_dot.png", plot = hnsc_setx_dot)
 
 
 
@@ -88,4 +90,4 @@ hnsc_zpr1_dot <- ggplot(ZPR1_expression, aes(x = factor(hpv_status), y = transcr
   annotate("text", x = 1.5, y = 20, 
            label = paste0("p = ", signif(p_value, 3)))
 
-ggsave(hnsc_zpr1_dot, file="../fig/TCGA_hnsc_zpr1_dot.png")
+ggsave(file="../fig/TCGA_hnsc_zpr1_dot.png", plot = hnsc_zpr1_dot)

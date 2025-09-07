@@ -32,17 +32,23 @@ set.seed(123)
 
 # Overview
 
-blah blah
+Overall goal of the study is to investigate SETX and ZPR1 expression in HPV positive and HPV-negative contexts.  
 
-# Methods
+We will use cell lines from DepMap (https://depmap.org/portal/) and tissue samples from TCGA (https://www.cancer.gov/ccg/research/genome-sequencing/tcga).
+
+# Data Sources
 
 ## DepMap
 
-Data sources
+DepMap data was retrieved programmatically from the DepMap Portal API using the functions defined in `01_pull_data.R`. 
 
-Description of What the data is
+The pipeline first requests the file index from the portal, resolves the correct filename within a specified release, and then downloads the data directly to the local ../data directory. For this project the release DepMap Public 24Q4 was used. The key expression file, OmicsExpressionProteinCodingGenesTPMLogp1BatchCorrected.csv, contains log(TPM+1) batch-corrected gene expression values with rows corresponding to DepMap cell lines and columns corresponding to protein-coding genes. 
 
-```{r}
+The companion metadata file, Model.csv, provides lineage and identifier information for each cell line. 
+
+The data was merged with a curated reference of HPV status for selected cell lines (reference/HPV_lines.csv), which added binary HPV calls and lineage annotations that were used to stratify gene expression analyses of SETX, ZPR1, and other genes.
+
+```{r, eval = FALSE, echo = FALSE}
 depmap_head <- readRDS("../fig/DepMap_head.rds")
 
 kable(depmap_head, align = "lcc", caption = "Example observations from DepMap.\nGene Expression values are log(TPM + 1).") |> 
@@ -50,35 +56,27 @@ kable(depmap_head, align = "lcc", caption = "Example observations from DepMap.\n
 ```
 
 
-
-```{r, echo = FALSE}
-depmap_table <- read.csv("../fig/DepMap_table.csv")
-
-depmap_table_clean <- depmap_table |> 
-  dplyr::rename(
-    `Cell Line Cancer Type` = X, 
-    `HPV Negative` = Negative,
-    `HPV Positive` = Positive
-  )
-
-kable(depmap_table_clean, align = "lcc", caption = "HPV Status by Cancer Type.") |> 
-  kable_styling(full_width = FALSE, position = "center")
-```
+---
 
 
 ## TCGA
 
-Data sources
+TCGA data were downloaded directly from the Genomic Data Commons using the TCGAbiolinks package. Two cancer projects were analyzed, each with distinct approaches for HPV annotation. 
 
-What the data is
+For TCGA-CESC (cervical cancer), RNA-seq TPM data was obtained, and the resulting SummarizedExperiment object was annotated with HPV status using an external Excel reference (Table S1_HPV Annotation of TCGA CESC Samples.xlsx).
 
-Sample counts
+This table provided genotype-level HPV calls, from which only high-risk types were retained. Samples carrying these types were coded as HPV positive, and those without were coded as HPV negative. The processed dataset was saved as ../data/TCGA_CESC_STAR_Counts.rds.
+
+For TCGA-HNSC (head and neck cancer), clinical data were retrieved from GDC in XML format and parsed for p16 immunohistochemistry and ISH testing results. A consensus HPV status was derived by requiring agreement between the two assays or by accepting at least one explicit positive call, while discordant or missing cases were excluded. RNA-seq TPM data from primary tumor samples from GDC were then integrated with the curated clinical calls. 
+
+The resulting dataset, restricted to one representative sample per patient with valid HPV status, was saved as ../data/HNSC_star_counts_with_hpv_patients.rds.
+
+
+Both TCGA datasets provide transcript-level expression in transcripts per million (TPM) with HPV annotations.
 
 ## Procedure
 
-Use the . to plot expression
-
-two-sided t-test
+We are only interested in SETX and ZPR1. We use a two-sided t-test to compare the HPV+ and HPV- groups. 
 
 # Results
 
@@ -104,3 +102,22 @@ knitr::include_graphics("../fig/Depmap_cervical_zpr1_boxplot.png")
 knitr::include_graphics("../fig/Depmap_HN_zpr1_boxplot.png")
 ```
 ## TCGA | Results
+
+### SETX Expression
+```{r, echo = FALSE, fig.cap="SETX expression of cervical cancer tissues by high-risk HPV status."}
+knitr::include_graphics("../fig/TCGA_cesc_setx_dot.png")
+```
+
+```{r, echo = FALSE, fig.cap="SETX expression of head and neck cancer tissues by high-risk HPV status."}
+knitr::include_graphics("../fig/TCGA_hnsc_setx_dot.png")
+```
+
+### ZPR1 Expression
+
+```{r, echo = FALSE, fig.cap="ZPR1 expression of cervical cancer tissues by high-risk HPV status."}
+knitr::include_graphics("../fig/TCGA_cesc_zpr1_dot.png")
+```
+
+```{r, echo = FALSE, fig.cap="ZPR1 expression of head and neck cancer tissues by high-risk HPV status."}
+knitr::include_graphics("../fig/TCGA_hnsc_zpr1_dot.png")
+```
