@@ -41,3 +41,9 @@ ggsave(
   units    = "in",
   dpi      = 600
 )
+
+
+# Or if you want more detail (all attached packages and versions)
+capture.output(devtools::session_info(), file = "sessionInfo.txt")
+
+

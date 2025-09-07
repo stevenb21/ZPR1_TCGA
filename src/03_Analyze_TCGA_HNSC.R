@@ -64,7 +64,7 @@ x_labs <- with(n_tbl, paste0(hpv_status, "\n n = ", n))
 
 # Two-sided Welch t-test 
 tt    <- t.test(transcripts ~ hpv_status, data = SETX_hnsc_expression)
-p_lab <- paste0("t-test\np = ", formatC(tt$p.value, format = "g", digits = 3))
+p_lab <- paste0("p = ", formatC(tt$p.value, format = "g", digits = 3))
 
 # Okabe–Ito palette
 pal <- c("Negative" = "#0072B2", "Positive" = "#D55E00")
@@ -108,7 +108,7 @@ x_labs <- with(n_tbl, paste0(hpv_status, "\n n = ", n))
 
 # Two-sided Welch t-test 
 tt    <- t.test(transcripts ~ hpv_status, data = ZPR1_hnsc_expression)
-p_lab <- paste0("t-test\np = ", formatC(tt$p.value, format = "g", digits = 3))
+p_lab <- paste0("p = ", formatC(tt$p.value, format = "g", digits = 3))
 
 # Okabe–Ito palette
 pal <- c("Negative" = "#0072B2", "Positive" = "#D55E00")
@@ -128,7 +128,7 @@ hnsc_zpr1_pub <- ggplot(ZPR1_hnsc_expression,
   scale_x_discrete(labels = x_labs) +
   scale_y_continuous(expand = expansion(mult = c(0.02, 0.12))) +
   labs(x = NULL, y = "ZPR1 Expression\n log(TPM + 1)") +
-  annotate("text", x = 1.5, y = Inf, vjust = 1.5, label = p_lab, size = 5) +
+  annotate("text", x = 1.5, y = Inf, vjust = 1, label = p_lab, size = 5) +
   coord_cartesian(clip = "off") +
   theme_classic(base_size = 18) +
   theme(

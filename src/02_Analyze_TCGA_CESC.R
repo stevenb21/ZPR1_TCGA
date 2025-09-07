@@ -66,7 +66,7 @@ x_labs <- with(n_tbl, paste0(hpv_status, "\n n = ", n))
 
 # Two-sided Welch t-test 
 tt    <- t.test(transcripts ~ hpv_status, data = SETX_cesc_expression)
-p_lab <- paste0("t-test\np = ", formatC(tt$p.value, format = "g", digits = 3))
+p_lab <- paste0("p = ", formatC(tt$p.value, format = "g", digits = 3))
 
 
 
@@ -112,7 +112,7 @@ x_labs <- with(n_tbl, paste0(hpv_status, "\n n = ", n))
 
 # Two-sided Welch t-test 
 tt    <- t.test(transcripts ~ hpv_status, data = ZPR1_cesc_expression)
-p_lab <- paste0("t-test\np = ", formatC(tt$p.value, format = "g", digits = 3))
+p_lab <- paste0("p = ", formatC(tt$p.value, format = "g", digits = 3))
 
 # Okabe–Ito palette
 pal <- c("Negative" = "#0072B2", "Positive" = "#D55E00")
