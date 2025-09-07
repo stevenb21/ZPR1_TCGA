@@ -4,7 +4,6 @@
 #SBATCH -t 08:00:00             # total wall time for all steps
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
-#SBATCH -A r00302
 #SBATCH -o /N/scratch/stevbroo/logs/%x_%j.out
 #SBATCH -e /N/scratch/stevbroo/logs/%x_%j.err
 
